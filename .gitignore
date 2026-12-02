@@ -1,0 +1,6 @@
+__pycache__/
+_site/
+upload-hosting.zip
+data/*.tmp
+data/*.raw
+data/*.lock

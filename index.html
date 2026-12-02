@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filter Formasi SSCASN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --navy: #0a2a66; --blue: #1456c8; --blue-600: #0f47a8; --blue-50: #eaf1fd; --blue-100: #d6e4fb;
+    --amber: #f6a609; --green: #12805c; --green-600: #0d6a4b; --green-50: #e4f5ee;
+    --bg: #f2f5fb; --panel: #ffffff; --line: #e1e7f0; --line-strong: #cbd5e3;
+    --text: #172236; --muted: #64728a; --head: #f6f8fc; --danger: #b42318;
+    --shadow: 0 1px 2px rgba(16,35,80,.06), 0 6px 20px rgba(16,35,80,.06);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 13px/1.5 "Poppins", "Segoe UI", system-ui, sans-serif;
+         display: flex; flex-direction: column; min-width: 0; }
+  button, input, select { font: inherit; color: inherit; }
+  svg { flex: 0 0 auto; }
+
+  /* ---------- Tombol ---------- */
+  .btn { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; white-space: nowrap;
+         border: 1px solid var(--line-strong); background: var(--panel); border-radius: 9px; padding: 8px 13px;
+         font-weight: 500; transition: background .15s, border-color .15s, box-shadow .15s, transform .05s; }
+  .btn:hover:not(:disabled) { background: var(--head); border-color: #b3c0d4; }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.primary:hover:not(:disabled) { background: var(--blue-600); border-color: var(--blue-600); }
+  .btn.excel { background: var(--green); border-color: var(--green); color: #fff; box-shadow: 0 2px 8px rgba(18,128,92,.28); }
+  .btn.excel:hover:not(:disabled) { background: var(--green-600); border-color: var(--green-600); }
+  .btn.ghost { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.32); color: #fff; }
+  .btn.ghost:hover:not(:disabled) { background: rgba(255,255,255,.22); border-color: rgba(255,255,255,.5); }
+  .btn.sm { padding: 6px 10px; border-radius: 8px; }
+  input[type=text], input[type=number], input[type=search], select {
+    border: 1px solid var(--line-strong); border-radius: 9px; padding: 8px 11px; background: #fff; }
+  input:focus, select:focus, .btn:focus-visible, .fbtn:focus-visible {
+    outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(20,86,200,.18); }
+  input[type=checkbox] { margin: 3px 0 0; accent-color: var(--blue); flex: 0 0 auto; width: 14px; height: 14px; }
+
+  /* ---------- Bar atas ---------- */
+  .topbar { background: linear-gradient(110deg, #082255 0%, #0f3f9c 55%, #1a66dc 100%); color: #fff;
+            padding: 14px 24px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; position: relative; overflow: hidden; }
+  .topbar::before, .topbar::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+  .topbar::before { width: 340px; height: 340px; right: -90px; top: -190px; background: rgba(255,255,255,.07); }
+  .topbar::after { width: 220px; height: 220px; right: 170px; top: 20px; background: rgba(246,166,9,.13); }
+  .topbar > * { position: relative; z-index: 1; }
+  .topbar, .stats, .toolbar, .notice { flex: 0 0 auto; }
+  .brand { display: flex; align-items: center; gap: 12px; margin-right: auto; }
+  .logo { width: 40px; height: 40px; border-radius: 11px; background: #fff; color: var(--blue);
+          display: grid; place-items: center; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+  .brand h1 { font-size: 17px; font-weight: 700; margin: 0; letter-spacing: .1px; line-height: 1.25; }
+  .brand p { margin: 0; font-size: 11.5px; opacity: .82; }
+  .field { display: flex; flex-direction: column; gap: 2px; }
+  .field > span { font-size: 10.5px; text-transform: uppercase; letter-spacing: .7px; opacity: .78; font-weight: 500; }
+  .topbar select { background: rgba(255,255,255,.96); border-color: transparent; color: var(--text); min-width: 250px;
+                   max-width: 340px; font-weight: 500; padding: 7px 10px; }
+  .stamp { font-size: 11.5px; opacity: .85; text-align: right; line-height: 1.35; }
+  .stamp b { display: block; font-weight: 600; opacity: 1; }
+
+  /* ---------- Kartu ringkasan ---------- */
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 14px 24px 0; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+          padding: 11px 14px; display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .stat .ic { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; }
+  .stat .ic.b { background: var(--blue-50); color: var(--blue); }
+  .stat .ic.g { background: var(--green-50); color: var(--green); }
+  .stat .ic.a { background: #fff3d9; color: #b07400; }
+  .stat .ic.p { background: #efe9fd; color: #6541c9; }
+  .stat .tx { min-width: 0; }
+  .stat .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; font-weight: 500; }
+  .stat .v { font-size: 19px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+             font-variant-numeric: tabular-nums; }
+  .stat .v.small { font-size: 15px; padding: 3px 0; }
+  .stat .s { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar { margin: 12px 24px 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+             box-shadow: var(--shadow); padding: 10px 12px; }
+  .tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .search { position: relative; flex: 1 1 260px; min-width: 200px; }
+  .search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+  .search input { width: 100%; padding-left: 34px; }
+  .sep { width: 1px; align-self: stretch; background: var(--line); margin: 2px 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--line); }
+  .chips .lead { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); font-weight: 600; margin-right: 2px; }
+  .chip { background: var(--blue-50); border: 1px solid var(--blue-100); color: #123b86; border-radius: 999px;
+          padding: 2px 3px 2px 11px; display: inline-flex; align-items: center; gap: 4px; max-width: 440px; font-size: 12px; }
+  .chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chip b { font-weight: 600; }
+  .chip button { border: 0; background: rgba(20,86,200,.1); color: inherit; width: 18px; height: 18px; border-radius: 50%;
+                 cursor: pointer; font-size: 13px; line-height: 1; display: grid; place-items: center; padding: 0; }
+  .chip button:hover { background: var(--blue); color: #fff; }
+  .muted { color: var(--muted); }
+  .notice { margin: 10px 24px 0; background: #fff6e0; color: #7a4a00; border: 1px solid #f1d28a; border-radius: 10px; padding: 8px 12px; }
+
+  /* ---------- Tabel ---------- */
+  .tablecard { margin: 12px 24px 16px; flex: 1 1 0; min-height: 340px; background: var(--panel); border: 1px solid var(--line);
+               border-radius: var(--radius); box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden; }
+  .scroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
+  table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 1180px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 9px 10px; text-align: left; vertical-align: top; }
+  thead th { position: sticky; top: 0; z-index: 2; background: var(--head); border-bottom: 1px solid var(--line-strong);
+             font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .4px; color: #33415a;
+             white-space: nowrap; padding: 0; }
+  .th { display: flex; align-items: center; gap: 5px; padding: 8px 8px 8px 10px; }
+  .th .lbl { flex: 1; }
+  th.num .th .lbl { text-align: right; }
+  .fbtn { border: 1px solid var(--line-strong); background: #fff; color: var(--muted); width: 24px; height: 24px; border-radius: 7px;
+          display: grid; place-items: center; cursor: pointer; padding: 0; transition: all .15s; }
+  .fbtn:hover { border-color: var(--blue); color: var(--blue); }
+  .fbtn.on { background: var(--blue); border-color: var(--blue); color: #fff; box-shadow: 0 2px 6px rgba(20,86,200,.35); }
+  .arrow { color: var(--blue); font-size: 10px; }
+  tbody tr:nth-child(even) td { background: #fafbfe; }
+  tbody tr:hover td { background: #f0f5ff; }
+  td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td.no { color: var(--muted); text-align: right; width: 1%; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td.jab { font-weight: 600; color: #10254d; min-width: 170px; }
+  td.ins { min-width: 135px; }
+  td.lok { min-width: 165px; max-width: 280px; }
+  td.pend { min-width: 260px; }
+  .clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+  .clamp.open { display: block; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tag { background: #f1f4f9; border: 1px solid #e2e8f1; border-radius: 6px; padding: 1px 7px; font-size: 11.5px; color: #3a4860; }
+  .tag.hit { background: #fff3d1; border-color: #f2cf73; color: #6b4700; font-weight: 600; }
+  .tags.cut .tag:nth-of-type(n+7) { display: none; }
+  .morebtn { border: 0; background: none; color: var(--blue); font-weight: 600; font-size: 11.5px; cursor: pointer; padding: 1px 4px; }
+  .morebtn:hover { text-decoration: underline; }
+  .badge { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 11px; font-weight: 600; white-space: nowrap;
+           background: #eef1f6; color: #45536b; }
+  .badge.umum { background: var(--blue-50); color: #0f47a8; }
+  .badge.dis { background: #efe9fd; color: #5a37bd; }
+  .badge.papua { background: #ffeeda; color: #9a5300; }
+  .badge.terbaik { background: var(--green-50); color: #0d6a4b; }
+  .pill { display: inline-block; background: #f1f4f9; border-radius: 7px; padding: 1px 8px; font-weight: 600; }
+  .qty { font-weight: 700; font-size: 14px; color: var(--blue-600); }
+  .gaji { font-weight: 600; }
+  .gaji small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+  .empty { padding: 56px 16px; text-align: center; color: var(--muted); }
+  .empty .ic { width: 56px; height: 56px; border-radius: 50%; background: var(--blue-50); color: var(--blue); display: grid;
+               place-items: center; margin: 0 auto 12px; }
+  .empty b { display: block; color: var(--text); font-size: 15px; margin-bottom: 2px; }
+  .empty .btn { margin-top: 14px; }
+  .pager { border-top: 1px solid var(--line); padding: 8px 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+           background: var(--head); }
+  .pager .grow { flex: 1; }
+  .pager select { padding: 5px 8px; }
+
+  /* ---------- Popup filter ---------- */
+  #pop { position: fixed; z-index: 20; width: 350px; max-width: calc(100vw - 16px); background: var(--panel);
+         border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: 0 18px 48px rgba(10,30,80,.24); padding: 12px;
+         display: none; flex-direction: column; gap: 9px; }
+  #pop.show { display: flex; }
+  #pop h3 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); font-weight: 600; }
+  #pop .row { display: flex; gap: 6px; align-items: center; }
+  #pop .row > * { flex: 1; min-width: 0; }
+  #pop .row .btn { justify-content: center; }
+  #pop .row label.fix { flex: 0 0 auto; color: var(--muted); font-size: 12px; }
+  #pop .list { border: 1px solid var(--line); border-radius: 9px; height: 250px; overflow: auto; padding: 3px 0; }
+  #pop .list label, #pop .all { display: flex; gap: 8px; align-items: flex-start; padding: 4px 10px; cursor: pointer; }
+  #pop .list label:hover { background: var(--blue-50); }
+  #pop .list .v { flex: 1; overflow-wrap: anywhere; }
+  #pop .list .c { color: var(--muted); font-size: 11px; white-space: nowrap; background: #f1f4f9; border-radius: 999px; padding: 0 7px; }
+  #pop .all { padding: 0 10px; font-weight: 600; }
+  #pop .hint { color: var(--muted); font-size: 11.5px; }
+  #pop .actions { display: flex; gap: 6px; justify-content: flex-end; padding-top: 2px; }
+  #pop .actions .left { margin-right: auto; color: var(--danger); border-color: #f0c6c1; }
+
+  /* ---------- Loading & toast ---------- */
+  #loading { position: fixed; inset: 0; background: rgba(242,245,251,.82); backdrop-filter: blur(2px); z-index: 30; display: none;
+             align-items: center; justify-content: center; text-align: center; padding: 24px; }
+  #loading.show { display: flex; }
+  #loading .box { background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 26px 32px; max-width: 380px; }
+  .spin { width: 38px; height: 38px; border: 4px solid var(--blue-100); border-top-color: var(--blue); border-radius: 50%;
+          margin: 0 auto 14px; animation: sp .9s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  #toast { position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px); background: #10254d; color: #fff; padding: 10px 18px;
+           border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.25); opacity: 0; pointer-events: none; transition: all .25s; z-index: 40; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 1100px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) {
+    .topbar, .stats { padding-left: 12px; padding-right: 12px; }
+    .toolbar, .tablecard, .notice { margin-left: 12px; margin-right: 12px; }
+    .stats { grid-template-columns: 1fr; }
+    .topbar select { min-width: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="logo">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5L3 5z"/></svg>
+    </div>
+    <div>
+      <h1>Filter Formasi SSCASN</h1>
+      <p>Saring formasi CASN seperti di Excel, lalu unduh hasilnya</p>
+    </div>
+  </div>
+  <label class="field"><span>Event seleksi</span><select id="event"></select></label>
+  <div class="stamp">Data diambil dari SSCASN<b id="sStamp">–</b></div>
+  <button class="btn ghost" id="btnRefresh" title="Ambil ulang data terbaru dari portal SSCASN">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+    Perbarui data
+  </button>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="ic b"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div>
+    <div class="tx"><div class="k">Baris formasi cocok</div><div class="v" id="sRows">0</div><div class="s" id="sMeta"></div></div>
+  </div>
+  <div class="stat">
+    <div class="ic g"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+    <div class="tx"><div class="k">Total jumlah formasi</div><div class="v" id="sJumlah">0</div><div class="s">kursi yang dibuka</div></div>
+  </div>
+  <div class="stat">
+    <div class="ic a"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg></div>
+    <div class="tx"><div class="k">Range gaji</div><div class="v small" id="sGaji">–</div><div class="s">terendah – tertinggi dari hasil filter</div></div>
+  </div>
+  <div class="stat">
+    <div class="ic p"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01"/></svg></div>
+    <div class="tx"><div class="k">Instansi</div><div class="v" id="sInstansi">0</div><div class="s" id="sJabatan"></div></div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <div class="tools">
+    <div class="search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="q" type="search" placeholder="Cari cepat di semua kolom (jabatan, pendidikan, lokasi, instansi)…">
+    </div>
+    <button class="btn" id="btnDefault" title="Usia maksimal sampai 35 tahun + jenis formasi UMUM">Filter awal (usia ≤ 35, Umum)</button>
+    <button class="btn" id="btnClear">Hapus semua filter</button>
+    <span class="sep"></span>
+    <button class="btn excel" id="btnXlsx" title="Unduh hasil filter saat ini sebagai file Excel (.xlsx)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+      <span id="xlsxText">Unduh Excel</span>
+    </button>
+    <button class="btn" id="btnCsv" title="Unduh hasil filter sebagai CSV">CSV</button>
+  </div>
+  <div class="chips" id="chips"></div>
+</div>
+<div class="notice" id="notice" hidden></div>
+
+<div class="tablecard">
+  <div class="scroll" id="main">
+    <table>
+      <thead><tr id="head"></tr></thead>
+      <tbody id="body"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden></div>
+  </div>
+  <div class="pager">
+    <button class="btn sm" id="pPrev">‹ Sebelumnya</button>
+    <span id="pInfo"></span>
+    <button class="btn sm" id="pNext">Berikutnya ›</button>
+    <span class="grow"></span>
+    <span class="muted" style="font-size:11.5px">Alat bantu tidak resmi · sumber data: sscasn.bkn.go.id</span>
+    <span class="grow"></span>
+    <label class="muted">Baris per halaman
+      <select id="pSize"><option>50</option><option selected>100</option><option>250</option><option>500</option></select>
+    </label>
+  </div>
+</div>
+
+<div id="pop" role="dialog" aria-label="Filter kolom"></div>
+<div id="loading"><div class="box"><div class="spin"></div><div id="loadingText">Memuat…</div></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+
+// ---------- Definisi kolom ----------
+const COLS = [
+  { key: "instansi",        label: "Instansi", cls: "ins" },
+  { key: "jenis_pengadaan", label: "Pengadaan" },
+  { key: "nama_jabatan",    label: "Nama Jabatan", cls: "jab" },
+  { key: "nama_pendidikan", label: "Nama Pendidikan", multi: true },
+  { key: "lokasi_formasi",  label: "Lokasi Formasi", clamp: true, cls: "lok" },
+  { key: "jenis_formasi",   label: "Jenis Formasi" },
+  { key: "usia_max",        label: "Usia Maks", num: true },
+  { key: "jumlah",          label: "Jumlah Formasi", num: true },
+  { key: "gaji",            label: "Range Gaji", num: true, low: "penghasilan_min", high: "penghasilan_max", money: true },
+];
+const COL = Object.fromEntries(COLS.map(c => [c.key, c]));
+const LIST_CAP = 400;           // jumlah maksimum pilihan yang digambar di daftar ceklis
+const TAG_CAP = 6;              // jumlah jurusan yang tampil sebelum "+N lainnya"
+const collator = new Intl.Collator("id", { numeric: true, sensitivity: "base" });
+const nf = new Intl.NumberFormat("id-ID");
+const ICON_FILTER = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5L3 5z"/></svg>';
+
+// ---------- State ----------
+let rows = [];                  // semua formasi event aktif
+let view = [];                  // hasil setelah filter + urut
+let filters = {};               // key -> { sel:Set|null, min:number|null, max:number|null }
+let query = "";
+let sort = { key: null, dir: 1 };
+let page = 0;
+let fetchedAt = null;
+let pop = null;                 // state popup filter yang sedang terbuka
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+const rupiah = n => "Rp " + nf.format(n);
+const show = v => (v === null || v === undefined || v === "") ? "(Kosong)" : String(v);
+const lowOf = (r, c) => r[c.low || c.key];
+const highOf = (r, c) => r[c.high || c.key];
+const fetchedText = () => fetchedAt ? new Date(fetchedAt).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "";
+
+function gajiText(lo, hi) {
+  if (lo == null && hi == null) return null;
+  if (lo == null || hi == null || lo === hi) return rupiah(lo == null ? hi : lo);
+  return rupiah(lo) + " – " + rupiah(hi);
+}
+
+function resetFilters() {
+  filters = {};
+  for (const c of COLS) filters[c.key] = { sel: null, min: null, max: null };
+}
+
+// Filter awal sesuai kebutuhan: usia maksimal sampai 35 tahun + jenis formasi UMUM.
+function applyDefaultFilters() {
+  resetFilters();
+  query = ""; $("q").value = "";
+  filters.usia_max.sel = new Set(rows.map(r => r.usia_max).filter(v => v != null && v <= 35));
+  filters.jenis_formasi.sel = new Set(rows.map(r => r.jenis_formasi).filter(v => v && v.trim().toUpperCase() === "UMUM"));
+}
+
+// ---------- Logika filter ----------
+function passes(r, exceptKey) {
+  if (query && !r._q.includes(query)) return false;
+  for (const c of COLS) {
+    if (c.key === exceptKey) continue;
+    const f = filters[c.key];
+    if (f.sel) {
+      if (c.multi) { if (!r._tok.some(t => f.sel.has(t))) return false; }
+      else if (!f.sel.has(r[c.key])) return false;
+    }
+    if (c.num) {
+      if (f.min != null) { const lo = lowOf(r, c); if (lo == null || lo < f.min) return false; }
+      if (f.max != null) { const hi = highOf(r, c); if (hi == null || hi > f.max) return false; }
+    }
+  }
+  return true;
+}
+
+function isActive(key) { const f = filters[key]; return !!(f.sel || f.min != null || f.max != null); }
+
+function compute() {
+  view = rows.filter(r => passes(r, null));
+  if (sort.key) {
+    const c = COL[sort.key], d = sort.dir;
+    view.sort((a, b) => {
+      const x = c.num ? lowOf(a, c) : a[c.key], y = c.num ? lowOf(b, c) : b[c.key];
+      if (x == null && y == null) return 0;
+      if (x == null) return 1;              // kosong selalu di bawah
+      if (y == null) return -1;
+      return (c.num ? x - y : collator.compare(x, y)) * d;
+    });
+  }
+  const pages = Math.max(1, Math.ceil(view.length / pageSize()));
+  if (page >= pages) page = pages - 1;
+  if (page < 0) page = 0;
+}
+
+const pageSize = () => parseInt($("pSize").value, 10);
+
+// ---------- Tampilan ----------
+function renderHead() {
+  $("head").innerHTML = '<th><div class="th"><span class="lbl">No</span></div></th>' + COLS.map(c => {
+    const arrow = sort.key === c.key ? `<span class="arrow">${sort.dir > 0 ? "▲" : "▼"}</span>` : "";
+    return `<th class="${c.num ? "num" : ""}"><div class="th"><span class="lbl">${esc(c.label)}</span>${arrow}` +
+      `<button data-col="${c.key}" class="fbtn ${isActive(c.key) ? "on" : ""}" title="Filter & urutkan ${esc(c.label)}" aria-label="Filter ${esc(c.label)}">${ICON_FILTER}</button></div></th>`;
+  }).join("");
+}
+
+// full=true dipakai untuk lembar ringkasan Excel (semua nilai ditulis lengkap).
+function describeFilter(c, full) {
+  const f = filters[c.key], parts = [];
+  if (f.sel) {
+    const vals = [...f.sel].sort((a, b) => collator.compare(show(a), show(b))).map(show);
+    if (vals.length === 0) parts.push("tidak ada yang cocok");
+    else if (full) parts.push(vals.join("; "));
+    else if (vals.length <= (c.num && !c.money ? 10 : 3)) parts.push(vals.join(", "));
+    else parts.push(vals.length + " dipilih");
+  }
+  const fmt = v => c.money ? rupiah(v) : nf.format(v);
+  if (f.min != null) parts.push("≥ " + fmt(f.min));
+  if (f.max != null) parts.push("≤ " + fmt(f.max));
+  return parts.join(full ? " | " : " · ");
+}
+
+function renderChips() {
+  const out = [];
+  if (query) out.push(`<span class="chip"><span><b>Cari:</b> “${esc(query)}”</span><button data-clear="__q" title="Hapus">×</button></span>`);
+  for (const c of COLS) if (isActive(c.key))
+    out.push(`<span class="chip" title="${esc(c.label + ": " + describeFilter(c))}"><span><b>${esc(c.label)}:</b> ${esc(describeFilter(c))}</span>` +
+             `<button data-clear="${c.key}" title="Hapus filter ini">×</button></span>`);
+  $("chips").innerHTML = out.length
+    ? '<span class="lead">Filter aktif</span>' + out.join("")
+    : '<span class="muted">Belum ada filter. Klik ikon corong pada judul kolom untuk memfilter seperti di Excel.</span>';
+}
+
+function badgeClass(v) {
+  const s = (v || "").toUpperCase();
+  if (s === "UMUM") return "umum";
+  if (s.includes("DISABILITAS")) return "dis";
+  if (s.includes("PAPUA")) return "papua";
+  if (s.includes("TERBAIK")) return "terbaik";
+  return "";
+}
+
+function pendCell(r) {
+  if (r._tok[0] === null) return '<td class="pend"><span class="muted">(Kosong)</span></td>';
+  const sel = filters.nama_pendidikan.sel, mark = sel && sel.size <= 200;
+  let toks = r._tok;
+  if (mark) toks = [...toks.filter(t => sel.has(t)), ...toks.filter(t => !sel.has(t))];   // jurusan pilihan tampil lebih dulu
+  const extra = toks.length - TAG_CAP;
+  return `<td class="pend"><div class="tags${extra > 0 ? " cut" : ""}">` +
+    toks.map(t => `<span class="tag${mark && sel.has(t) ? " hit" : ""}">${esc(t)}</span>`).join("") +
+    (extra > 0 ? `<button class="morebtn" data-n="${extra}">+${extra} lainnya</button>` : "") + "</div></td>";
+}
+
+function cell(r, c) {
+  const v = r[c.key];
+  if (c.key === "nama_pendidikan") return pendCell(r);
+  if (v == null) return `<td class="${c.num ? "num" : (c.cls || "")}"><span class="muted">${c.num ? "–" : "(Kosong)"}</span></td>`;
+  if (c.key === "jenis_formasi") return `<td><span class="badge ${badgeClass(v)}">${esc(v)}</span></td>`;
+  if (c.key === "usia_max") return `<td class="num"><span class="pill">${nf.format(v)} th</span></td>`;
+  if (c.key === "jumlah") return `<td class="num"><span class="qty">${nf.format(v)}</span></td>`;
+  if (c.key === "gaji") {
+    const lo = r.penghasilan_min, hi = r.penghasilan_max;
+    return (lo != null && hi != null && lo !== hi)
+      ? `<td class="num gaji">${rupiah(lo)}<small>s.d. ${rupiah(hi)}</small></td>`
+      : `<td class="num gaji">${esc(v)}</td>`;
+  }
+  const text = String(v);
+  if (c.clamp && text.length > 90) return `<td class="${c.cls || ""}"><div class="clamp" title="Klik untuk buka/tutup">${esc(text)}</div></td>`;
+  return `<td class="${c.cls || ""}">${esc(text)}</td>`;
+}
+
+function render() {
+  compute();
+  renderHead();
+  renderChips();
+
+  const size = pageSize(), start = page * size, slice = view.slice(start, start + size);
+  $("body").innerHTML = slice.map((r, i) =>
+    `<tr><td class="no">${nf.format(start + i + 1)}</td>${COLS.map(c => cell(r, c)).join("")}</tr>`).join("");
+
+  let total = 0, gLo = null, gHi = null;
+  const ins = new Set(), jab = new Set();
+  for (const r of view) {
+    total += r.jumlah || 0;
+    if (r.instansi) ins.add(r.instansi);
+    if (r.nama_jabatan) jab.add(r.nama_jabatan);
+    if (r.penghasilan_min != null && (gLo === null || r.penghasilan_min < gLo)) gLo = r.penghasilan_min;
+    if (r.penghasilan_max != null && (gHi === null || r.penghasilan_max > gHi)) gHi = r.penghasilan_max;
+  }
+  $("sRows").textContent = nf.format(view.length);
+  $("sMeta").textContent = `dari ${nf.format(rows.length)} baris di event ini`;
+  $("sJumlah").textContent = nf.format(total);
+  $("sGaji").textContent = gajiText(gLo, gHi) || "tidak tersedia";
+  $("sInstansi").textContent = nf.format(ins.size);
+  $("sJabatan").textContent = `${nf.format(jab.size)} nama jabatan berbeda`;
+  $("sStamp").textContent = fetchedText() || "–";
+  $("xlsxText").textContent = view.length ? `Unduh Excel (${nf.format(view.length)} baris)` : "Unduh Excel";
+  $("btnXlsx").disabled = $("btnCsv").disabled = view.length === 0;
+
+  const empty = $("empty");
+  if (view.length === 0 && rows.length > 0) {
+    const ages = [...new Set(rows.map(r => r.usia_max).filter(v => v != null))].sort((a, b) => a - b);
+    const ageNote = filters.usia_max.sel && filters.usia_max.sel.size === 0 && ages.length
+      ? `<br>Event ini tidak punya formasi dengan batas usia sampai 35 tahun (batas usia yang ada: ${ages.join(", ")} tahun).` : "";
+    empty.innerHTML = `<div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>` +
+      `<b>Tidak ada formasi yang cocok</b>Coba longgarkan filter yang sedang aktif.${ageNote}<br><button class="btn primary" id="emptyClear">Hapus semua filter</button>`;
+    empty.hidden = false;
+  } else empty.hidden = true;
+
+  const pages = Math.max(1, Math.ceil(view.length / size));
+  $("pInfo").textContent = `Halaman ${nf.format(page + 1)} dari ${nf.format(pages)}`;
+  $("pPrev").disabled = page <= 0;
+  $("pNext").disabled = page >= pages - 1;
+}
+
+// ---------- Popup filter gaya Excel ----------
+// Pilihan yang ditampilkan hanya nilai yang masih ada setelah filter kolom LAIN diterapkan.
+function buildOptions(c) {
+  const map = new Map();
+  for (const r of rows) {
+    if (!passes(r, c.key)) continue;
+    const vals = c.multi ? r._tok : [r[c.key]];
+    for (const v of vals) {
+      let o = map.get(v);
+      if (!o) { o = { v, n: 0, label: show(v), sortNum: c.num ? lowOf(r, c) : null }; o.lc = o.label.toLowerCase(); map.set(v, o); }
+      o.n++;
+    }
+  }
+  const list = [...map.values()];
+  list.sort((a, b) => {
+    if (a.v == null) return 1;
+    if (b.v == null) return -1;
+    return c.num ? (a.sortNum ?? Infinity) - (b.sortNum ?? Infinity) : collator.compare(a.label, b.label);
+  });
+  return list;
+}
+
+function openPop(key, anchor) {
+  const c = COL[key], f = filters[key], opts = buildOptions(c);
+  pop = {
+    key, c, opts, q: "", matched: opts,
+    base: new Set(opts.filter(o => !f.sel || f.sel.has(o.v)).map(o => o.v)),   // ceklis tanpa pencarian
+    found: new Set(),                                                          // ceklis saat pencarian aktif
+    add: false,
+  };
+  const el = $("pop");
+  el.innerHTML = `
+    <h3>${esc(c.label)}</h3>
+    <div class="row">
+      <button class="btn sm" data-act="asc">${c.num ? "↑ Kecil → besar" : "↑ Urutkan A → Z"}</button>
+      <button class="btn sm" data-act="desc">${c.num ? "↓ Besar → kecil" : "↓ Urutkan Z → A"}</button>
+    </div>
+    ${c.num ? `<div class="row">
+      <label class="fix">${c.money ? "Gaji min ≥" : "Dari"}</label><input id="popMin" type="number" min="0" placeholder="${c.money ? "mis. 5000000" : ""}" value="${f.min ?? ""}">
+      <label class="fix">${c.money ? "maks ≤" : "sampai"}</label><input id="popMax" type="number" min="0" value="${f.max ?? ""}">
+    </div>` : ""}
+    <input id="popQ" type="search" placeholder="Cari di ${esc(c.label)}…" autocomplete="off">
+    <label class="all"><input id="popAll" type="checkbox"><span id="popAllText"></span></label>
+    <label class="all" id="popAddWrap" hidden><input id="popAdd" type="checkbox"><span>Tambahkan ke pilihan filter sebelumnya</span></label>
+    <div class="list" id="popList"></div>
+    <div class="hint" id="popHint"></div>
+    <div class="actions">
+      <button class="btn sm left" data-act="clear" ${isActive(key) ? "" : "disabled"}>Hapus filter</button>
+      <button class="btn sm" data-act="cancel">Batal</button>
+      <button class="btn sm primary" data-act="ok" id="popOk">Terapkan</button>
+    </div>`;
+  el.classList.add("show");
+  const rc = anchor.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+  el.style.left = Math.max(8, Math.min(rc.right - w, window.innerWidth - w - 8)) + "px";
+  el.style.top = Math.max(8, Math.min(rc.bottom + 6, window.innerHeight - h - 8)) + "px";
+  renderPopList();
+  $("popQ").focus();
+}
+
+function closePop() { pop = null; $("pop").classList.remove("show"); $("pop").innerHTML = ""; }
+const activeSet = () => pop.q ? pop.found : pop.base;
+
+function renderPopList() {
+  const set = activeSet(), m = pop.matched, shown = m.slice(0, LIST_CAP);
+  $("popList").innerHTML = shown.length
+    ? shown.map((o, i) => `<label><input type="checkbox" data-i="${i}" ${set.has(o.v) ? "checked" : ""}><span class="v">${esc(o.label)}</span><span class="c">${nf.format(o.n)}</span></label>`).join("")
+    : '<div class="hint" style="padding:8px 10px">Tidak ada nilai yang cocok.</div>';
+  $("popList").scrollTop = 0;
+  syncPop();
+}
+
+function syncPop() {
+  const set = activeSet(), m = pop.matched;
+  let checked = 0;
+  for (const o of m) if (set.has(o.v)) checked++;
+  const all = $("popAll");
+  all.checked = m.length > 0 && checked === m.length;
+  all.indeterminate = checked > 0 && checked < m.length;
+  $("popAllText").textContent = pop.q ? `(Pilih semua hasil pencarian) — ${nf.format(m.length)} nilai` : `(Pilih semua) — ${nf.format(m.length)} nilai`;
+  $("popAddWrap").hidden = !(pop.q && filters[pop.key].sel);
+  const more = m.length > LIST_CAP ? `Menampilkan ${LIST_CAP} dari ${nf.format(m.length)} nilai — ketik di kotak cari untuk mempersempit. ` : "";
+  $("popHint").textContent = more + `${nf.format(checked)} diceklis.`;
+  $("popOk").disabled = checked === 0;
+}
+
+function applyPop() {
+  const f = filters[pop.key], c = pop.c;
+  if (c.num) {
+    const rd = id => { const v = $(id).value.trim(); return v === "" || isNaN(+v) ? null : +v; };
+    f.min = rd("popMin"); f.max = rd("popMax");
+  }
+  if (pop.q) {
+    const res = new Set(pop.found);
+    if (pop.add && f.sel) for (const v of f.sel) res.add(v);
+    f.sel = res;
+  } else {
+    f.sel = pop.base.size === pop.opts.length ? null : new Set(pop.base);
+  }
+  page = 0; closePop(); render();
+}
+
+$("pop").addEventListener("input", e => {
+  if (!pop) return;
+  if (e.target.id === "popQ") {
+    pop.q = e.target.value.trim().toLowerCase();
+    const terms = pop.q.split(/\s+/).filter(Boolean);
+    pop.matched = pop.q ? pop.opts.filter(o => terms.every(t => o.lc.includes(t))) : pop.opts;
+    pop.found = new Set(pop.matched.map(o => o.v));   // seperti Excel: semua hasil pencarian langsung terceklis
+    renderPopList();
+  }
+});
+$("pop").addEventListener("change", e => {
+  if (!pop) return;
+  const t = e.target;
+  if (t.id === "popAll") {
+    const set = activeSet();
+    for (const o of pop.matched) t.checked ? set.add(o.v) : set.delete(o.v);
+    renderPopList();
+  } else if (t.id === "popAdd") {
+    pop.add = t.checked;
+  } else if (t.dataset.i !== undefined) {
+    const o = pop.matched[+t.dataset.i], set = activeSet();
+    t.checked ? set.add(o.v) : set.delete(o.v);
+    syncPop();
+  }
+});
+$("pop").addEventListener("click", e => {
+  const b = e.target.closest("[data-act]");
+  if (!b || !pop) return;
+  const act = b.dataset.act;
+  if (act === "ok") applyPop();
+  else if (act === "cancel") closePop();
+  else if (act === "clear") { filters[pop.key] = { sel: null, min: null, max: null }; page = 0; closePop(); render(); }
+  else { sort = { key: pop.key, dir: act === "asc" ? 1 : -1 }; page = 0; closePop(); render(); }
+});
+$("pop").addEventListener("keydown", e => {
+  if (e.key === "Enter" && pop && e.target.tagName === "INPUT" && e.target.type !== "checkbox" && !$("popOk").disabled) { e.preventDefault(); applyPop(); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && pop) closePop(); });
+document.addEventListener("mousedown", e => {
+  if (pop && !$("pop").contains(e.target) && !(e.target.closest && e.target.closest("button[data-col]"))) closePop();
+});
+
+// ---------- Event UI ----------
+$("head").addEventListener("click", e => {
+  const b = e.target.closest("button[data-col]");
+  if (!b) return;
+  if (pop && pop.key === b.dataset.col) closePop(); else openPop(b.dataset.col, b);
+});
+$("chips").addEventListener("click", e => {
+  const k = e.target.dataset && e.target.dataset.clear;
+  if (!k) return;
+  if (k === "__q") { query = ""; $("q").value = ""; } else filters[k] = { sel: null, min: null, max: null };
+  page = 0; render();
+});
+$("body").addEventListener("click", e => {
+  const d = e.target.closest(".clamp");
+  if (d) { d.classList.toggle("open"); return; }
+  const m = e.target.closest(".morebtn");
+  if (m) {
+    const cut = m.parentElement.classList.toggle("cut");
+    m.textContent = cut ? `+${m.dataset.n} lainnya` : "Tutup";
+  }
+});
+$("empty").addEventListener("click", e => { if (e.target.id === "emptyClear") $("btnClear").click(); });
+let qTimer;
+$("q").addEventListener("input", e => {
+  clearTimeout(qTimer);
+  qTimer = setTimeout(() => { query = e.target.value.trim().toLowerCase(); page = 0; render(); }, 200);
+});
+$("btnDefault").onclick = () => { applyDefaultFilters(); page = 0; render(); };
+$("btnClear").onclick = () => { resetFilters(); query = ""; $("q").value = ""; page = 0; render(); };
+$("btnRefresh").onclick = () => loadFormasi(true);
+$("pPrev").onclick = () => { page--; render(); $("main").scrollTop = 0; };
+$("pNext").onclick = () => { page++; render(); $("main").scrollTop = 0; };
+$("pSize").onchange = () => { page = 0; render(); };
+$("event").onchange = () => loadFormasi(false);
+
+// ---------- Unduh hasil filter ----------
+const exportRow = r => [r.instansi, r.jenis_pengadaan, r.nama_jabatan, r.nama_pendidikan, r.lokasi_formasi,
+                        r.jenis_formasi, r.usia_min, r.usia_max, r.jumlah, r.penghasilan_min, r.penghasilan_max];
+
+function fileStamp() {
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
+}
+
+function saveBlob(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+let toastTimer;
+function toast(text) {
+  const t = $("toast");
+  t.textContent = text; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 3500);
+}
+
+// ----- Pembuat file .xlsx di browser (tanpa server, tanpa pustaka luar): XML lembar kerja + arsip ZIP -----
+const XL_NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+const XL_COLS = [  // [judul, lebar kolom, angka?]
+  ["No", 6, 1], ["Instansi", 30, 0], ["Pengadaan", 13, 0], ["Nama Jabatan", 36, 0], ["Nama Pendidikan", 70, 0],
+  ["Lokasi Formasi", 42, 0], ["Jenis Formasi", 18, 0], ["Usia Min", 9, 1], ["Usia Maks", 10, 1], ["Jumlah Formasi", 15, 1],
+  ["Gaji Min (Rp)", 16, 1], ["Gaji Maks (Rp)", 16, 1],
+];
+const XS = { HEAD: 1, TEXT: 2, NUM: 3, BOLD: 4, TITLE: 5, WRAP: 6 };
+const XL_STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet ${XL_NS}>` +
+  '<fonts count="4"><font><sz val="10"/><name val="Calibri"/></font>' +
+  '<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>' +
+  '<font><b/><sz val="10"/><name val="Calibri"/></font>' +
+  '<font><b/><sz val="14"/><color rgb="FF0B3D91"/><name val="Calibri"/></font></fonts>' +
+  '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' +
+  '<fill><patternFill patternType="solid"><fgColor rgb="FF0B3D91"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+  '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>' +
+  '<border><left style="thin"><color rgb="FFC9D3E0"/></left><right style="thin"><color rgb="FFC9D3E0"/></right>' +
+  '<top style="thin"><color rgb="FFC9D3E0"/></top><bottom style="thin"><color rgb="FFC9D3E0"/></bottom><diagonal/></border></borders>' +
+  '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+  '<cellXfs count="7">' +
+  '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+  '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+  '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>' +
+  '<xf numFmtId="3" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="top"/></xf>' +
+  '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top"/></xf>' +
+  '<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+  '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>' +
+  '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+
+const xlEsc = s => String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f￾￿]/g, "").slice(0, 32000)
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function xlCol(i) { let s = ""; i++; while (i) { const r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = (i - 1 - r) / 26; } return s; }
+function xlCell(ci, ri, v, st) {
+  const ref = xlCol(ci) + ri;
+  if (v === null || v === undefined || v === "") return `<c r="${ref}" s="${st}"/>`;
+  if (typeof v === "number" && isFinite(v)) return `<c r="${ref}" s="${st}"><v>${v}</v></c>`;
+  return `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xlEsc(v)}</t></is></c>`;
+}
+
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; }
+  return t;
+})();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+async function deflateRaw(u8) {   // null bila browser tidak mendukung → file disimpan tanpa kompresi (tetap valid)
+  if (typeof CompressionStream === "undefined") return null;
+  try { return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()); }
+  catch (e) { return null; }
+}
+async function makeZip(files, type) {
+  const enc = new TextEncoder(), parts = [], central = [];
+  let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), data = enc.encode(f.text), crc = crc32(data);
+    const comp = await deflateRaw(data), method = comp ? 8 : 0, body = comp || data;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(8, method, true); h.setUint16(12, 0x21, true);
+    h.setUint32(14, crc, true); h.setUint32(18, body.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+    parts.push(new Uint8Array(h.buffer), name, body);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(10, method, true); c.setUint16(14, 0x21, true);
+    c.setUint32(16, crc, true); c.setUint32(20, body.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true);
+    c.setUint32(42, offset, true);
+    central.push(new Uint8Array(c.buffer), name);
+    offset += 30 + name.length + body.length;
+  }
+  const csize = central.reduce((n, p) => n + p.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, csize, true); e.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type });
+}
+
+async function buildXlsx(data, info, filterList) {
+  const n = XL_COLS.length, last = xlCol(n - 1), lastRow = data.length + 1;
+  const s1 = [`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet ${XL_NS}>` +
+    '<sheetViews><sheetView workbookViewId="0" tabSelected="1"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+    '<sheetFormatPr defaultRowHeight="14"/><cols>' +
+    XL_COLS.map((c, i) => `<col min="${i + 1}" max="${i + 1}" width="${c[1]}" customWidth="1"/>`).join("") +
+    '</cols><sheetData><row r="1" ht="30" customHeight="1">' + XL_COLS.map((c, i) => xlCell(i, 1, c[0], XS.HEAD)).join("") + "</row>"];
+  data.forEach((r, idx) => {
+    const ri = idx + 2, vals = [idx + 1, ...r];
+    s1.push(`<row r="${ri}">` + XL_COLS.map((c, ci) => xlCell(ci, ri, vals[ci], c[2] ? XS.NUM : XS.TEXT)).join("") + "</row>");
+  });
+  s1.push(`</sheetData><autoFilter ref="A1:${last}${lastRow}"/>` +
+    '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToHeight="0"/></worksheet>');
+
+  let ri = 3;
+  const s2 = [`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet ${XL_NS}>` +
+    '<cols><col min="1" max="1" width="28" customWidth="1"/><col min="2" max="2" width="110" customWidth="1"/></cols><sheetData>' +
+    `<row r="1" ht="22" customHeight="1">${xlCell(0, 1, "Ringkasan Hasil Filter Formasi SSCASN", XS.TITLE)}</row>`];
+  for (const [k, v] of info) { s2.push(`<row r="${ri}">${xlCell(0, ri, k, XS.BOLD)}${xlCell(1, ri, v, typeof v === "number" ? 0 : XS.WRAP)}</row>`); ri++; }
+  ri++;
+  s2.push(`<row r="${ri}">${xlCell(0, ri, "Filter (kolom)", XS.HEAD)}${xlCell(1, ri, "Nilai yang dipilih", XS.HEAD)}</row>`); ri++;
+  if (!filterList.length) s2.push(`<row r="${ri}">${xlCell(0, ri, "(tanpa filter - semua formasi)", XS.TEXT)}</row>`);
+  for (const [k, v] of filterList) { s2.push(`<row r="${ri}">${xlCell(0, ri, k, XS.TEXT)}${xlCell(1, ri, v, XS.TEXT)}</row>`); ri++; }
+  s2.push("</sheetData></worksheet>");
+
+  const REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", CT = "application/vnd.openxmlformats-officedocument.spreadsheetml";
+  const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  return makeZip([
+    { name: "[Content_Types].xml", text: X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+        `<Override PartName="/xl/workbook.xml" ContentType="${CT}.sheet.main+xml"/>` +
+        `<Override PartName="/xl/worksheets/sheet1.xml" ContentType="${CT}.worksheet+xml"/>` +
+        `<Override PartName="/xl/worksheets/sheet2.xml" ContentType="${CT}.worksheet+xml"/>` +
+        `<Override PartName="/xl/styles.xml" ContentType="${CT}.styles+xml"/></Types>` },
+    { name: "_rels/.rels", text: X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        `<Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+    { name: "xl/workbook.xml", text: X + `<workbook ${XL_NS} xmlns:r="${REL}">` +
+        '<sheets><sheet name="Formasi" sheetId="1" r:id="rId1"/><sheet name="Ringkasan Filter" sheetId="2" r:id="rId2"/></sheets>' +
+        `<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Formasi!$A$1:$${last}$${lastRow}</definedName></definedNames></workbook>` },
+    { name: "xl/_rels/workbook.xml.rels", text: X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        `<Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/sheet1.xml"/>` +
+        `<Relationship Id="rId2" Type="${REL}/worksheet" Target="worksheets/sheet2.xml"/>` +
+        `<Relationship Id="rId3" Type="${REL}/styles" Target="styles.xml"/></Relationships>` },
+    { name: "xl/styles.xml", text: XL_STYLES },
+    { name: "xl/worksheets/sheet1.xml", text: s1.join("") },
+    { name: "xl/worksheets/sheet2.xml", text: s2.join("") },
+  ], CT + ".sheet");
+}
+
+// Excel berisi tepat baris yang sedang tampil (filter + urutan), plus lembar ringkasan filter yang dipakai.
+$("btnXlsx").onclick = async () => {
+  if (!view.length) return;
+  const btn = $("btnXlsx"), label = $("xlsxText").textContent;
+  btn.disabled = true; $("xlsxText").textContent = "Menyiapkan Excel…";
+  await new Promise(r => setTimeout(r, 30));   // beri kesempatan tombol menampilkan status dulu
+  try {
+    const list = [];
+    if (query) list.push(["Cari cepat", query]);
+    for (const c of COLS) if (isActive(c.key)) list.push([c.label, describeFilter(c, true)]);
+    if (sort.key) list.push(["Urutan", COL[sort.key].label + (sort.dir > 0 ? " (naik)" : " (turun)")]);
+    const ev = $("event").selectedOptions[0];
+    const info = [
+      ["Event", ev ? ev.textContent : ""],
+      ["Sumber data", "https://sscasn.bkn.go.id/daftar-formasi/"],
+      ["Data diambil dari SSCASN", fetchedText()],
+      ["Waktu unduh", new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })],
+      ["Jumlah baris formasi", view.length],
+      ["Total jumlah formasi", view.reduce((n, r) => n + (r.jumlah || 0), 0)],
+    ];
+    const blob = await buildXlsx(view.map(exportRow), info, list);
+    const name = `formasi-sscasn-${fileStamp()}.xlsx`;
+    saveBlob(blob, name);
+    notice("");
+    toast(`Excel terunduh: ${nf.format(view.length)} baris → ${name}`);
+  } catch (err) {
+    notice("Excel gagal dibuat: " + err.message);
+  } finally {
+    btn.disabled = view.length === 0; $("xlsxText").textContent = label;
+  }
+};
+
+$("btnCsv").onclick = () => {
+  if (!view.length) return;
+  const head = ["Instansi", "Pengadaan", "Nama Jabatan", "Nama Pendidikan", "Lokasi Formasi", "Jenis Formasi",
+                "Usia Min", "Usia Maks", "Jumlah Formasi", "Gaji Min", "Gaji Maks"];
+  const q = v => { const s = v == null ? "" : String(v); return /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const lines = [head.join(";")];
+  for (const r of view) lines.push(exportRow(r).map(q).join(";"));
+  const name = `formasi-sscasn-${fileStamp()}.csv`;
+  saveBlob(new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }), name);
+  toast(`CSV terunduh: ${nf.format(view.length)} baris → ${name}`);
+};
+
+// ---------- Memuat data ----------
+function loading(text) { $("loadingText").textContent = text || ""; $("loading").classList.toggle("show", !!text); }
+function notice(text) { $("notice").textContent = text || ""; $("notice").hidden = !text; }
+
+async function getJson(url) {
+  const res = await fetch(url);
+  let body = null;
+  try { body = await res.json(); } catch (e) { /* bukan JSON */ }
+  if (!res.ok || !body || body.error === true) throw new Error((body && body.message) || ("HTTP " + res.status));
+  return { body, warn: res.headers.get("X-Peringatan") };
+}
+
+// Dua cara mengambil data:
+//  - lewat api.php (server lokal Jalankan.bat atau hosting PHP) → data bisa diambil ulang dari SSCASN saat itu juga;
+//  - hosting statis (mis. GitHub Pages, tanpa api.php) → membaca berkas siap pakai di folder data/.
+let staticMode = false;
+
+async function staticJson(path) {
+  const res = await fetch(path, { cache: "no-cache" });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  let buf = new Uint8Array(await res.arrayBuffer());
+  if (buf[0] === 0x1f && buf[1] === 0x8b) {          // berkas .gz dikirim apa adanya → buka kompresinya di browser
+    if (typeof DecompressionStream === "undefined") throw new Error("browser ini terlalu lama, mohon perbarui browser Anda");
+    buf = new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+  }
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+
+async function fetchEvents() {
+  if (!staticMode) {
+    try { return (await getJson("api.php?a=events")).body.data; } catch (e) { staticMode = true; }
+  }
+  return staticJson("data/events.json");
+}
+
+async function fetchFormasi(id, refresh) {
+  if (!staticMode) return getJson(`api.php?a=formasi&event=${encodeURIComponent(id)}${refresh ? "&refresh=1" : ""}`);
+  // Sengaja .json (bukan .json.gz): sebagian browser menahan permintaan berkas .gz puluhan detik untuk pemeriksaan unduhan.
+  return { body: await staticJson(`data/formasi_${id.toLowerCase()}.json`), warn: null };
+}
+
+async function loadFormasi(refresh) {
+  const id = $("event").value;
+  if (!id) return;
+  closePop();
+  loading(staticMode ? "Memuat data formasi…"
+        : refresh ? "Mengambil data terbaru dari SSCASN… (bisa sampai ±1 menit)"
+                  : "Memuat data formasi… (pengambilan pertama dari SSCASN bisa sampai ±1 menit)");
+  try {
+    const { body, warn } = await fetchFormasi(id, refresh);
+    const ix = Object.fromEntries(body.cols.map((k, i) => [k, i]));
+    const txt = v => (typeof v === "string" && v.trim() !== "") ? v.trim() : null;
+    const num = v => (v === null || v === undefined || v === "" || isNaN(+v)) ? null : +v;
+    rows = body.rows.map(a => {
+      const r = {
+        instansi: txt(a[ix.instansi]), jenis_pengadaan: txt(a[ix.jenis_pengadaan]), nama_jabatan: txt(a[ix.nama_jabatan]),
+        nama_pendidikan: txt(a[ix.nama_pendidikan]), lokasi_formasi: txt(a[ix.lokasi_formasi]), jenis_formasi: txt(a[ix.jenis_formasi]),
+        usia_min: num(a[ix.usia_min]), usia_max: num(a[ix.usia_max]), jumlah: num(a[ix.jumlah]),
+        penghasilan_min: num(a[ix.penghasilan_min]), penghasilan_max: num(a[ix.penghasilan_max]),
+      };
+      r.gaji = gajiText(r.penghasilan_min, r.penghasilan_max);
+      // Satu formasi bisa menerima beberapa pendidikan ("A | B | C"): dipecah agar tiap jurusan bisa diceklis sendiri.
+      const tok = r.nama_pendidikan ? [...new Set(r.nama_pendidikan.split("|").map(s => s.trim()).filter(Boolean))] : [];
+      r._tok = tok.length ? tok : [null];
+      r._q = [r.instansi, r.jenis_pengadaan, r.nama_jabatan, r.nama_pendidikan, r.lokasi_formasi, r.jenis_formasi].filter(Boolean).join(" \n ").toLowerCase();
+      return r;
+    });
+    fetchedAt = body.fetched_at;
+    sort = { key: null, dir: 1 }; page = 0;
+    applyDefaultFilters();
+    notice(warn ? decodeURIComponent(warn) : "");
+    render();
+  } catch (err) {
+    rows = []; resetFilters(); render();
+    notice("Data formasi gagal dimuat: " + err.message + " — periksa koneksi internet lalu klik “Perbarui data”.");
+  } finally { loading(""); }
+}
+
+async function init() {
+  resetFilters(); render();
+  loading("Memuat daftar event…");
+  try {
+    const events = await fetchEvents();
+    if (!Array.isArray(events) || !events.length) throw new Error("daftar event kosong");
+    if (staticMode) $("btnRefresh").title = "Muat ulang data (di situs ini data diperbarui otomatis secara berkala)";
+    $("event").innerHTML = events.map(e => `<option value="${esc(e.event_id)}">${esc(e.nama_event)}</option>`).join("");
+    const pick = events.find(e => /nasional/i.test(e.nama_event)) || events[0];
+    if (pick) $("event").value = pick.event_id;
+    await loadFormasi(false);
+  } catch (err) {
+    loading("");
+    notice("Daftar event gagal dimuat: " + err.message + " — pastikan internet tersambung (dan bila di komputer sendiri: Jalankan.bat masih terbuka), lalu muat ulang halaman.");
+  }
+}
+init();
+</script>
+</body>
+</html>
